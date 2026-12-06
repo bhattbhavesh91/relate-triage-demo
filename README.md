@@ -150,11 +150,30 @@ With the `relate` CLI installed, run the queries in [docs/queries.cypher](file:/
 ```bash
 relate --database work/triage.rl --read-only "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY n DESC"
 relate --database work/triage.rl --read-only "MATCH (v:Verdict)-[:ABOUT]->(n) RETURN v.kind, v.status, n.id ORDER BY v.created DESC LIMIT 10"
+
+# Or expose the graph over HTTP + MCP for AI agents
+relate serve --database work/triage.rl
+```
+
+### Run Tests
+
+```bash
+python3 -m unittest discover -s tests -v
 ```
 
 ---
 
 ## GitHub Actions Deployment & Safety
+
+1. **Bootstrap the `triage-store` branch** once in your repo (or fork):
+   ```bash
+   git checkout --orphan triage-store && git rm -rf . && cp relate/relate_issues.rl triage.rl
+   git add triage.rl && git commit -m "chore: init triage store" && git push -u origin triage-store
+   git checkout main
+   ```
+   *(Or run `python3 -m triage ingest owner/repo --store triage.rl` first to seed your own repo history.)*
+
+2. **Optional repository settings:** Add `GEMINI_API_KEY` as a repo secret (for LLM graph reasoning) and set repo variable `TRIAGE_POST=1` when you are ready to post comments, labels, and reviewer/assignee assignments.
 
 Three workflows are included under `.github/workflows/`:
 - **[triage.yml](file:///Users/bhaveshbhatt/Downloads/triage/.github/workflows/triage.yml):** Triggers on `issues`, `pull_request_target`, and maintainer `/triage accept|reject` `issue_comment` events. Checks out the `.rl` database from the `triage-store` branch, runs triage, uploads run transcripts (`runs/`), and updates `triage-store`.

@@ -69,23 +69,7 @@ def _post_ok(url, payload):
     r.raise_for_status()
     return True
 
-def assign_pr(repo, number, reviewers=(), assignees=()):
-    """Requests PR reviewers and sets assignees when write mode is enabled."""
-    if not _can_write(repo):
-        return False
-    revs = [u for u in dict.fromkeys(reviewers) if u]
-    assg = [u for u in dict.fromkeys(assignees) if u]
-    ok = False
-    if revs:
-        ok |= _post_ok(f"{API}/repos/{repo}/pulls/{number}/requested_reviewers", {"reviewers": revs})
-    if assg:
-        ok |= _post_ok(f"{API}/repos/{repo}/issues/{number}/assignees", {"assignees": assg})
-    return bool(ok)
-
-def assign_issue(repo, number, assignees=(), labels=()):
-    """Sets issue assignees and optional labels when write mode is enabled."""
-    if not _can_write(repo):
-        return False
+def _assign_common(repo, number, assignees=(), labels=()):
     assg = [u for u in dict.fromkeys(assignees) if u]
     lbls = [l for l in dict.fromkeys(labels) if l]
     ok = False
@@ -93,4 +77,21 @@ def assign_issue(repo, number, assignees=(), labels=()):
         ok |= _post_ok(f"{API}/repos/{repo}/issues/{number}/assignees", {"assignees": assg})
     if lbls:
         ok |= _post_ok(f"{API}/repos/{repo}/issues/{number}/labels", {"labels": lbls})
+    return ok
+
+def assign_pr(repo, number, reviewers=(), assignees=(), labels=()):
+    """Requests PR reviewers and sets assignees/labels when write mode is enabled."""
+    if not _can_write(repo):
+        return False
+    revs = [u for u in dict.fromkeys(reviewers) if u]
+    ok = False
+    if revs:
+        ok |= _post_ok(f"{API}/repos/{repo}/pulls/{number}/requested_reviewers", {"reviewers": revs})
+    ok |= _assign_common(repo, number, assignees=assignees, labels=labels)
     return bool(ok)
+
+def assign_issue(repo, number, assignees=(), labels=()):
+    """Sets issue assignees and optional labels when write mode is enabled."""
+    if not _can_write(repo):
+        return False
+    return bool(_assign_common(repo, number, assignees=assignees, labels=labels))

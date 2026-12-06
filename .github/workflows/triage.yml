@@ -10,8 +10,7 @@ jobs:
   triage:
     if: >-
       github.event_name != 'issue_comment' ||
-      (!github.event.issue.pull_request &&
-       startsWith(github.event.comment.body, '/triage ') &&
+      (startsWith(github.event.comment.body, '/triage ') &&
        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     env:
@@ -40,7 +39,7 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: python -m triage feedback --number "$ISSUE_NUMBER"
       - name: Triage every open issue without a settled verdict
-        if: github.event_name != 'pull_request_target'
+        if: github.event_name == 'issues' || github.event_name == 'workflow_dispatch' || (github.event_name == 'issue_comment' && !github.event.issue.pull_request)
         run: python -m triage sweep
       - name: Triage pull request (auto-assign and insights)
         if: github.event_name == 'pull_request_target'

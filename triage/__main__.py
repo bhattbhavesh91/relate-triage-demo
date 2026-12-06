@@ -99,7 +99,8 @@ def render_pr(pr, d, own, cochanged, overlap_prs, sim_prs, rel_issues, home):
     if rel_issues:
         out += ["", "Related issues:"] + [
             f"- {ref(i['id'], home)} ({i['state']}): {i['title']} [via {i['via']}]" for i in rel_issues]
-    out += ["", "<sub>Insights read from the `triage-store` graph.</sub>", "<!-- triage-bot -->"]
+    out += ["", "<sub>Maintainers: reply `/triage accept` or `/triage reject`. "
+                "Insights read from the `triage-store` graph.</sub>", "<!-- triage-bot -->"]
     return "\n".join(out)
 
 def triage_one(issue, store, home, force=False):
@@ -200,7 +201,8 @@ def triage_pr(pr, store, home, force=False):
                         similar_prs=[p["id"] for p in sim_prs],
                         related_issues=[i["id"] for i in rel_issues],
                         transcript=transcript), indent=1))
-    assigned = gh.assign_pr(pr["repo"], pr["number"], reviewers=d["reviewers"], assignees=d["assignees"])
+    assigned = gh.assign_pr(pr["repo"], pr["number"], reviewers=d["reviewers"],
+                            assignees=d["assignees"], labels=d["labels"])
     posted = gh.post_comment(pr["repo"], pr["number"], comment)
     status = "posted" if posted else "dry run, nothing posted"
     if assigned:
@@ -229,8 +231,9 @@ def feedback(store, number):
     home = os.environ["GITHUB_REPOSITORY"]
     iid, status = f"{home}#{number}", words[1] + "ed"
     conn = connect(store)
-    hit = rows(conn, """MATCH (v:Verdict {status: 'proposed'})-[:ABOUT]->(:Issue {id: $id})
-                        SET v.status = $status, v.decided_by = $by, v.decided =$ts
+    hit = rows(conn, """MATCH (v:Verdict {status: 'proposed'})-[:ABOUT]->(n)
+                        WHERE (n:Issue OR n:PullRequest) AND n.id = $id
+                        SET v.status = $status, v.decided_by = $by, v.decided = $ts
                         WITH v OPTIONAL MATCH (v)-[:POINTS_TO {rank: 1}]->(c:Issue)
                         RETURN v.kind AS kind, c.id AS target""",
                id=iid, status=status, by=os.environ.get("COMMENT_AUTHOR", ""), ts=now())
