@@ -1,4 +1,4 @@
-# Triage — Graph-Native PR & Issue Routing Agent
+# Triage - Graph-Native PR & Issue Routing Agent
 
 > **New PR or issue in → reviewers assigned, companion files flagged, past PRs & duplicates linked, and code owners routed — every claim backed by a verifiable path in a single-file [Relate](https://relatedb.ai) graph.**
 
