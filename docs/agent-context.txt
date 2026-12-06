@@ -1,0 +1,28 @@
+relate v1.5.0 — agent context
+
+Commands (detail: relate agent-context <COMMAND>):
+  query          Run a statement session (oneshot, stdin, or shell)
+  clone          Copy a database into a new store and exit
+  info           Print store metadata for a database without opening it
+  pull           Copy a Neo4j/Aura subgraph into a database
+  import         Build a new database from CSV or Parquet files
+  push           Copy a database subgraph into Neo4j/Aura
+  skill          Install, inspect, or remove the embedded agent skill bundle
+  upgrade        Update the relate binary (alias: update)
+  telemetry      Manage anonymous usage metrics (on, off, status)
+  feedback       File a GitHub issue about CLI friction, or manage the agent grant (enable, disable)
+  run            Run an installed extension action into a store the host owns
+  serve          Host the HTTP Query API and MCP surfaces on a database
+  agent-context  Print the compact agent briefing (commands, flags, exit codes)
+  extension      Scaffold, install, check, list, or remove command extensions
+
+Query-run flags (relate [OPTIONS] [QUERY]):
+  --help --version --database --json --csv --markdown --jsonl --toon --noheader --mode --format --pretty --timings --param --fetch-params --snapshot-format --markdown-body-properties --preview --wal-dir --checkpoint-interval-secs --durability-mode --logical-graph-size-limit --expression-memory-limit --concurrent-logical-workspace-limit --max-traversal-depth --safe --no-safe --agent-mode --no-agent-mode --max-rows --width --timeout --load --read-only --load-csv-dir --load-csv-remote --namespace --command
+
+Exit codes:
+  0  success: success, including an empty result
+  1  fatal_error: runtime failure: store open or I/O error, capacity limit, query execution failure, internal error
+  2  usage_error: unknown flag, bad or missing value, extra positional
+  5  conflict: write-write conflict, or the store is locked by another opener
+  6  validation_error: the statement is rejected: syntax, semantic or type error
+  7  timeout: a statement exceeded --timeout

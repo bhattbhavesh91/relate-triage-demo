@@ -1,0 +1,5 @@
+{
+  "title": "Cannot increase LOAD CSV 8 MiB file size limit from the CLI",
+  "body": "When importing a 10 MB CSV file using `relate --load-csv-dir`, the command fails with `LOAD CSV file exceeds byte limit`.\n\nThe error doesn't say what the actual byte cap is or how to work around it, and neither `relate --help` nor `relate serve --help` exposes a flag or env var to raise `load_csv_max_bytes` (even though the Rust API supports up to 64 MiB). Right now I have to manually split large CSVs into smaller chunks before loading.\n\nCould we add a CLI flag (like `--load-csv-max-bytes`) and update the error message to mention the 8 MiB default limit?",
+  "author": "demo-user"
+}

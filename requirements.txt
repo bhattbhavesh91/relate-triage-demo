@@ -1,0 +1,4 @@
+relate-db
+fastembed
+requests
+google-genai
