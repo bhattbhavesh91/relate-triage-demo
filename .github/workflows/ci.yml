@@ -1,0 +1,20 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - uses: actions/cache@v4
+        with: { path: .cache/fastembed, key: fastembed-bge-small-v1 }
+      - run: pip install -r requirements.txt
+      - name: Install Relate CLI
+        run: |
+          curl -sSfL https://relatedb.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: relate --version && relate --mode envelope "RETURN 1 AS ok"
+      - run: python scripts/spike.py
+      - run: python -m triage demo
+      - run: python -m triage eval --store relate/relate_issues.rl
