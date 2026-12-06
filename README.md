@@ -17,6 +17,7 @@ and who to ask. Every claim in the comment is a path in a graph you can open.
 ## Try it in two minutes (no API keys)
     pip install -r requirements.txt
     python -m triage demo
+    python -m triage demo-pr
 Inspect the graph: install the CLI, then run the queries in docs/queries.cypher against work/triage.rl.
 
 ## Does it work?

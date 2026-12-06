@@ -1,5 +1,5 @@
 import re
-from .db import connect, UPSERT_ISSUES
+from .db import connect, UPSERT_ISSUES, UPSERT_PRS
 from .embed import embed, text_of
 from .gh import graphql
 
@@ -95,22 +95,23 @@ def ingest(repo, store=None, max_issues=1500, max_prs=1500):
         print(f"issues: {n_issues}", flush=True)
 
     for nodes in _pages(PRS_Q, "pullRequests", owner, name, max_prs):
+        vecs = embed(text_of(x["title"], x.get("body")) for x in nodes)
         batch = []
-        for x in nodes:
+        for x, vec in zip(nodes, vecs):
             author = _login(x["author"])
             reviewers = {_login(r["author"]) for r in x["reviews"]["nodes"]} - {None, author}
             fixes = {iid(c["number"]) for c in x["closingIssuesReferences"]["nodes"]
                      if c["repository"]["nameWithOwner"] == repo}
             fixes |= {iid(int(n)) for n in FIX_RE.findall(x["body"] or "")}
             batch.append(dict(id=iid(x["number"]), repo=repo, number=x["number"], title=x["title"],
-                              merged=x["mergedAt"], authors=[author] if author else [],
+                              body=(x.get("body") or "")[:4000], merged=x["mergedAt"], state="merged",
+                              embedding=vec, authors=[author] if author else [],
                               reviewers=sorted(reviewers), fixes=sorted(fixes),
                               files=[f["path"] for f in (x["files"] or {}).get("nodes") or []]))
+        conn.execute(UPSERT_PRS, {"rows": batch})
         conn.execute("""
             UNWIND $rows AS r
-            MERGE (p:PullRequest {id: r.id})
-            SET p.repo = r.repo, p.number = r.number, p.title = r.title, p.merged = r.merged
-            WITH p, r
+            MATCH (p:PullRequest {id: r.id})
             FOREACH (path IN r.files | MERGE (f:File {path: path}) MERGE (p)-[:TOUCHES]->(f))
             FOREACH (l IN r.authors | MERGE (u:User {login: l}) MERGE (u)-[:AUTHORED]->(p))
             FOREACH (l IN r.reviewers | MERGE (u:User {login: l}) MERGE (u)-[:REVIEWED]->(p))

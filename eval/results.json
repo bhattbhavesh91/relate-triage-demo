@@ -1,19 +1,9 @@
 {
- "pairs": 1,
- "k": 5,
- "fulltext": {
-  "recall@1": 1.0,
-  "recall@5": 1.0,
-  "mrr": 1.0
- },
- "vector": {
-  "recall@1": 1.0,
-  "recall@5": 1.0,
-  "mrr": 1.0
- },
- "hybrid": {
-  "recall@1": 1.0,
-  "recall@5": 1.0,
-  "mrr": 1.0
+ "pr_owners": {
+  "prs": 100,
+  "k": 3,
+  "hit@1": 0.77,
+  "hit@3": 0.99,
+  "mrr": 0.8783333333333333
  }
 }

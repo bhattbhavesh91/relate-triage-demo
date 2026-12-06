@@ -1,0 +1,10 @@
+{
+  "title": "feat(executor): optimize morsel scheduling in worker overlay",
+  "body": "Reduces contention when parallel morsel workers read from worker_view and updates executor profiling counters.",
+  "author": "demo-contributor",
+  "files": [
+    "relate/relate-executor/src/overlay/worker_view.rs",
+    "relate/relate-executor/src/overlay/mod.rs",
+    "relate/relate-executor/src/exec/profiling.rs"
+  ]
+}

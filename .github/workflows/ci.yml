@@ -17,4 +17,5 @@ jobs:
       - run: relate --version && relate --mode envelope "RETURN 1 AS ok"
       - run: python scripts/spike.py
       - run: python -m triage demo
+      - run: python -m triage demo-pr
       - run: python -m triage eval --store relate/relate_issues.rl
