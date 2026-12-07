@@ -10,8 +10,16 @@ jobs:
     env: { TRIAGE_STORE: store/triage.rl, GITHUB_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: { ref: triage-store, path: store }
+      - name: Checkout or init triage-store
+        run: |
+          if git ls-remote --exit-code --heads origin triage-store >/dev/null 2>&1; then
+            git clone --depth 1 --branch triage-store "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" store
+          else
+            git init store
+            git -C store remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+            git -C store checkout --orphan triage-store
+            cp relate/relate_issues.rl store/triage.rl
+          fi
       - uses: actions/setup-python@v5
         with: { python-version: "3.11", cache: pip }
       - uses: actions/cache@v4
@@ -24,4 +32,9 @@ jobs:
           git config user.name "triage-bot"
           git config user.email "triage-bot@users.noreply.github.com"
           git add triage.rl
-          git diff --cached --quiet || { git commit --amend -qm "store: refresh ${{ github.run_id }}"; git push -f; }
+          if git rev-parse --verify HEAD >/dev/null 2>&1; then
+            git diff --cached --quiet || { git commit --amend -qm "store: refresh ${{ github.run_id }}"; git push -f origin triage-store; }
+          else
+            git commit -qm "store: init ${{ github.run_id }}"
+            git push -u origin triage-store
+          fi
