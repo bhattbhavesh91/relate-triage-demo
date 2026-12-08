@@ -47,11 +47,11 @@ def _ask_graph(system, prompt, store):
         transcript.append({"query": query, **out})
         return out
 
-    resp = genai.Client().models.generate_content(
-        model=MODEL, contents=prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=system, tools=[run_cypher], temperature=0,
-            automatic_function_calling=types.AutomaticFunctionCallingConfig(maximum_remote_calls=8)))
+    config = types.GenerateContentConfig(
+        system_instruction=system, tools=[run_cypher], temperature=0,
+        automatic_function_calling=types.AutomaticFunctionCallingConfig(maximum_remote_calls=8))
+    with genai.Client() as client:
+        resp = client.chats.create(model=MODEL, config=config).send_message(prompt)
     return json.loads(re.search(r"\{.*\}", resp.text or "", re.S).group(0)), transcript
 
 def heuristic(cands, pr_cands=(), own=()):
