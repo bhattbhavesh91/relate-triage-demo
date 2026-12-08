@@ -1,7 +1,7 @@
 name: triage
 on:
   issues: { types: [opened, reopened] }
-  pull_request_target: { types: [opened, reopened, synchronize] }
+  pull_request: { types: [opened, reopened, synchronize] }
   issue_comment: { types: [created] }
   workflow_dispatch:
 concurrency: { group: triage-store, cancel-in-progress: false }
@@ -50,11 +50,12 @@ jobs:
         if: github.event_name == 'issues' || github.event_name == 'workflow_dispatch' || (github.event_name == 'issue_comment' && !github.event.issue.pull_request)
         run: python -m triage sweep
       - name: Triage pull request (auto-assign and insights)
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request'
         run: python -m triage pr --number "${{ github.event.pull_request.number }}"
       - uses: actions/upload-artifact@v4
         with: { name: runs, path: runs/, if-no-files-found: ignore }
       - name: Persist store
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         working-directory: store
         run: |
           git config user.name "triage-bot"
